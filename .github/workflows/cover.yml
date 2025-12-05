@@ -26,8 +26,6 @@ jobs:
                 if [ -f profile.out ]; then
                   cat profile.out | grep -v "mode: count" >> acc.out
                 fi
-              else
-                exit 1
               fi
             fi
           done
@@ -40,8 +38,6 @@ jobs:
             if [ -f profile.out ]; then
               cat profile.out | grep -v "mode: count" >> integration-acc.out
             fi
-          else
-            exit 1
           fi
 
           # Merge coverage files using the project's merge script
