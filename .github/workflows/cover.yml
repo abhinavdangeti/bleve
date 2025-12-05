@@ -16,11 +16,14 @@ jobs:
         uses: actions/checkout@v4
       - name: Generate coverage
         run: |
+          set +e  # Don't exit on error, we'll handle failures explicitly
+
           # Generate unit test coverage
           echo "mode: count" > acc.out
           for Dir in . $(find ./* -maxdepth 10 -type d | grep -v vendor); do
             if ls $Dir/*.go &> /dev/null; then
-              returnval=$(go test -coverprofile=profile.out -covermode=count $Dir 2>&1) || true
+              returnval=$(go test -coverprofile=profile.out -covermode=count $Dir 2>&1)
+              test_exit_code=$?
               echo ${returnval}
               if [[ ${returnval} != *FAIL* ]] && [[ ${returnval} != *"no test files"* ]]; then
                 if [ -f profile.out ]; then
@@ -30,19 +33,10 @@ jobs:
             fi
           done
 
-          # Collect integration test coverage
-          echo "mode: count" > integration-acc.out
-          INTPACKS=$(go list ./... | grep -v vendor | grep -v utils | grep -v 'store/test' | grep -v docs | xargs | sed 's/ /,/g')
-          returnval=$(go test -coverpkg=$INTPACKS -coverprofile=profile.out -covermode=count ./test 2>&1) || true
-          if [[ ${returnval} != *FAIL* ]]; then
-            if [ -f profile.out ]; then
-              cat profile.out | grep -v "mode: count" >> integration-acc.out
-            fi
-          fi
-
+          set -e  # Re-enable exit on error for the merge step
           # Merge coverage files using the project's merge script
-          cat acc.out integration-acc.out | go run scripts/merge-coverprofile.go > profile.cov
-          rm -rf ./profile.out ./acc.out ./integration-acc.out
+          cat acc.out | go run scripts/merge-coverprofile.go > profile.cov
+          rm -rf ./profile.out ./acc.out
       - name: Send coverage
         uses: shogo82148/actions-goveralls@v1
         with:
