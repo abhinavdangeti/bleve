@@ -14,10 +14,13 @@ jobs:
           go-version: '1.25.x'
       - name: Checkout code
         uses: actions/checkout@v2
+      - name: Clean environment
+        run: |
+          go clean -modcache
+          rm -f profile.cov
       - name: Test
         run: |
           go test -coverprofile=profile.cov ./...
-      - name: Send coverage
-        uses: shogo82148/actions-goveralls@v1
-        with:
-          path-to-profile: profile.cov
+      - name: Submit coverage to Coveralls
+        run: |
+          goveralls -coverprofile=profile.cov -service=github
