@@ -21,8 +21,7 @@ jobs:
       - name: Test
         run: |
           go test -coverprofile=profile.cov ./...
-      - name: Install Coveralls
-        run: go install github.com/mattn/goveralls@v0.0.12
-      - name: Submit coverage to Coveralls
-        run: |
-          goveralls -coverprofile=profile.cov -service=github
+      - name: Send coverage
+        uses: shogo82148/actions-goveralls@v1
+        with:
+          path-to-profile: profile.cov
